@@ -17,8 +17,9 @@ const numberGrid = hero.querySelector('[data-number-grid]');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const GRID_COLUMNS = 9;
 const GRID_SIZE = GRID_COLUMNS * 26;
+const BIT_PAIRS = ['00', '01', '10', '11'];
 const HAND_LIFT = 0.009;
-const initialNumbers = numberGrid.textContent.trim().split(/\s+/);
+const initialBitPairs = numberGrid.textContent.trim().split(/\s+/);
 const handSpecs = [
   { image: hero.querySelector('[data-hand="robot"]'), width: 1002, height: 536, tipX: 996, tipY: 380, side: -1 },
   { image: hero.querySelector('[data-hand="human"]'), width: 902, height: 443, tipX: 5, tipY: 23, side: 1 },
@@ -45,28 +46,26 @@ const animateNumbers = gsap.quickTo(numberState, 'progress', {
   onComplete: () => updateNumbers(numberState.progress),
 });
 
-function gridNumber(seed) {
+function gridBitPair(seed) {
   const value = Math.imul(seed + 1, 0x9e3779b1);
-  return String(((value ^ (value >>> 16)) >>> 0) % 100).padStart(2, '0');
+  return BIT_PAIRS[(value ^ (value >>> 16)) & 3];
 }
 
 function updateNumbers(progress, scramble = false) {
   const count = Math.round(42 + 136 * (1 - (1 - progress) ** 1.65));
-  const counterText = String(count).padStart(3, '0');
+  const counterText = count.toString(2).padStart(8, '0');
   if (counter.textContent !== counterText) counter.textContent = counterText;
 
-  const length = Math.round(initialNumbers.length + (GRID_SIZE - initialNumbers.length) * progress);
+  const length = Math.round(initialBitPairs.length + (GRID_SIZE - initialBitPairs.length) * progress);
   const rollingSeed = Math.floor(performance.now() / 75) * GRID_COLUMNS;
+  const isScrolling = scramble && progress < 1;
   const lines = [];
 
   for (let start = 0; start < length; start += GRID_COLUMNS) {
-    const row = start / GRID_COLUMNS;
     const line = [];
     for (let index = start; index < Math.min(start + GRID_COLUMNS, length); index++) {
-      const column = index - start;
-      if (index < initialNumbers.length) line.push(initialNumbers[index]);
-      else if ((column === 3 && row % 3 !== 1) || (column === 0 && row >= 10 && row % 2 === 1)) line.push('//');
-      else line.push(gridNumber(scramble && progress < 1 && index >= length - GRID_COLUMNS ? index + rollingSeed : index));
+      const seed = isScrolling && index >= length - GRID_COLUMNS ? index + rollingSeed : index;
+      line.push(initialBitPairs[index] ?? gridBitPair(seed));
     }
     lines.push(line.join(' '));
   }

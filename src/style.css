@@ -415,6 +415,10 @@ a:focus-visible {
   );
 }
 
+.counter__value {
+  font-size: .76em;
+}
+
 .counter__plus {
   color: var(--data-ink);
   font: 400 1.15em / .8 Arial, sans-serif;
