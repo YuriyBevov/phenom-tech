@@ -15,11 +15,11 @@ const headlines = [...hero.querySelectorAll('[data-copy]')];
 const counter = hero.querySelector('[data-counter]');
 const numberGrid = hero.querySelector('[data-number-grid]');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const GRID_COLUMNS = 9;
+const GRID_COLUMNS = 18;
 const GRID_SIZE = GRID_COLUMNS * 26;
-const BIT_PAIRS = ['00', '01', '10', '11'];
+const INITIAL_BITS = 2 * GRID_COLUMNS - 2;
+const BIT_INTERVAL_MS = 135;
 const HAND_LIFT = 0.009;
-const initialBitPairs = numberGrid.textContent.trim().split(/\s+/);
 const handSpecs = [
   { image: hero.querySelector('[data-hand="robot"]'), width: 1002, height: 536, tipX: 996, tipY: 380, side: -1 },
   { image: hero.querySelector('[data-hand="human"]'), width: 902, height: 443, tipX: 5, tipY: 23, side: 1 },
@@ -38,40 +38,39 @@ let particles = null;
 let contextLost = false;
 let frame = 0;
 let scrollTrigger;
-const numberState = { progress: 0 };
-const animateNumbers = gsap.quickTo(numberState, 'progress', {
+let bitTimer;
+const bitStream = { progress: 0, tick: 0 };
+const revealBits = gsap.quickTo(bitStream, 'progress', {
   duration: 0.28,
   ease: 'power2.out',
-  onUpdate: () => updateNumbers(numberState.progress, true),
-  onComplete: () => updateNumbers(numberState.progress),
+  onUpdate: drawBitStream,
 });
 
-function gridBitPair(seed) {
-  const value = Math.imul(seed + 1, 0x9e3779b1);
-  return BIT_PAIRS[(value ^ (value >>> 16)) & 3];
+function renderBits(start, length, speed) {
+  let text = '';
+  for (let index = start; index < start + length; index++) {
+    const offset = (index * 7) % speed;
+    const phase = Math.floor((bitStream.tick + offset) / speed);
+    const seed = Math.imul(index + 1, 0x9e3779b1) ^ Math.imul(phase + 1, 0x85ebca6b);
+    const value = Math.imul(seed ^ (seed >>> 16), 0x7feb352d);
+    text += (value >>> 27) & 1;
+  }
+  return text;
 }
 
-function updateNumbers(progress, scramble = false) {
-  const count = Math.round(42 + 136 * (1 - (1 - progress) ** 1.65));
-  const counterText = count.toString(2).padStart(8, '0');
-  if (counter.textContent !== counterText) counter.textContent = counterText;
-
-  const length = Math.round(initialBitPairs.length + (GRID_SIZE - initialBitPairs.length) * progress);
-  const rollingSeed = Math.floor(performance.now() / 75) * GRID_COLUMNS;
-  const isScrolling = scramble && progress < 1;
+function drawBitStream() {
+  const length = Math.round(INITIAL_BITS + (GRID_SIZE - INITIAL_BITS) * bitStream.progress);
   const lines = [];
-
   for (let start = 0; start < length; start += GRID_COLUMNS) {
-    const line = [];
-    for (let index = start; index < Math.min(start + GRID_COLUMNS, length); index++) {
-      const seed = isScrolling && index >= length - GRID_COLUMNS ? index + rollingSeed : index;
-      line.push(initialBitPairs[index] ?? gridBitPair(seed));
-    }
-    lines.push(line.join(' '));
+    const visible = Math.min(GRID_COLUMNS, length - start);
+    const speed = start + GRID_COLUMNS >= length ? 3 : 11;
+    lines.push(renderBits(start, visible, speed));
   }
 
   const gridText = lines.join('\n');
   if (numberGrid.textContent !== gridText) numberGrid.textContent = gridText;
+  const counterText = renderBits(GRID_SIZE, 8, 4);
+  if (counter.textContent !== counterText) counter.textContent = counterText;
 }
 
 function scheduleRender() {
@@ -128,11 +127,11 @@ function updateScroll(value) {
     messageIndex = next;
   }
   if (reducedMotion.matches) {
-    animateNumbers.tween.pause();
-    numberState.progress = progress;
-    updateNumbers(progress);
+    revealBits.tween.pause();
+    bitStream.progress = progress;
+    drawBitStream();
   } else {
-    animateNumbers(progress);
+    revealBits(progress);
   }
   positionHands();
 }
@@ -154,6 +153,7 @@ function resize() {
 
 function configureMotion() {
   scrollTrigger?.kill();
+  clearInterval(bitTimer);
 
   if (reducedMotion.matches) {
     pointer.active = false;
@@ -170,6 +170,11 @@ function configureMotion() {
     onUpdate: ({ progress }) => updateScroll(progress),
   });
   updateScroll(scrollTrigger.progress);
+  bitTimer = setInterval(() => {
+    if (document.hidden) return;
+    bitStream.tick++;
+    drawBitStream();
+  }, BIT_INTERVAL_MS);
 }
 
 function movePointer(event) {

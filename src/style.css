@@ -61,6 +61,7 @@ a:focus-visible {
   margin: 0;
   color: var(--data-ink);
   font: 600 clamp(9px, min(.82vw, 1.14svh), 16px) / 1.48 var(--mono);
+  letter-spacing: .29em;
   pointer-events: none;
 }
 
@@ -417,6 +418,7 @@ a:focus-visible {
 
 .counter__value {
   font-size: .76em;
+  letter-spacing: .11em;
 }
 
 .counter__plus {
