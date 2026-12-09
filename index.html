@@ -3,15 +3,23 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#74e55e" />
+    <meta name="theme-color" content="#68da5e" />
     <link rel="icon" type="image/png" href="/images/phenom-tech.png" />
     <title>Phenom Tech — из хаоса в понятную систему</title>
   </head>
   <body>
     <main class="sequence" id="start">
       <section class="hero" aria-label="Phenom Tech" data-hero>
+        <pre class="number-grid" aria-hidden="true" data-number-grid>30 42 69 01 71 06 71 05 80
+55 63 49 64 47 96 01 53</pre>
         <div class="circuit" aria-hidden="true">
           <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <div class="scope-marks" aria-hidden="true">
+          <i class="scope-marks__cross"></i>
+          <i class="scope-marks__viewfinder"></i>
+          <i class="scope-marks__cross"></i>
+          <i class="scope-marks__square"></i>
         </div>
         <div class="contact-glow" aria-hidden="true"></div>
         <div class="hands" aria-hidden="true">
@@ -21,21 +29,18 @@
         </div>
 
         <header class="masthead">
-          <a class="brand" href="#start" aria-label="Phenom Tech — к началу">
+          <a class="brand" href="#start">
             <span class="brand__art">
               <img src="/images/phenom-tech.png" alt="Phenom Tech" width="390" height="84" />
             </span>
           </a>
-          <nav aria-label="Управление анимацией">
-            <a class="nav-start" href="#start">К началу</a>
-            <a class="nav-contact" href="#contact">Свести руки <span aria-hidden="true">↓</span></a>
-          </nav>
+          <div class="masthead__menu">
+            <span>решения</span>
+            <span>проекты</span>
+            <span>о компании</span>
+            <button type="button" class="masthead__contact" disabled>обсудить задачу</button>
+          </div>
         </header>
-
-        <aside class="pointer-guide">
-          <span class="pointer-guide__mark" aria-hidden="true"></span>
-          <p>Проведите курсором<br />по руке</p>
-        </aside>
 
         <div class="headlines">
           <h1 class="sr-only">Из хаоса в понятную систему</h1>
@@ -53,19 +58,13 @@
           </div>
         </div>
 
-        <footer class="hero-footer">
-          <a class="scroll-guide" href="#contact" data-scroll-guide>
-            <span class="scroll-guide__arrow" aria-hidden="true">↓</span>
-            <span>Прокрутите для сближения</span>
-          </a>
-          <div class="sequence-status" aria-hidden="true">
-            <div class="sequence-status__track"><span></span></div>
-            <span class="sequence-status__value" data-progress>00%</span>
-          </div>
-          <p class="specialties">ИИ <span>/</span> CRM <span>/</span> Автоматизация</p>
-        </footer>
+        <div class="counter" aria-hidden="true">
+          <span class="counter__barcode"></span>
+          <span data-counter>042</span>
+          <span class="counter__plus">+</span>
+        </div>
+        <footer class="hero-footer">// ИИ // CRM // АВТОМАТИЗАЦИЯ</footer>
       </section>
-      <span class="contact-anchor" id="contact" aria-hidden="true"></span>
     </main>
     <script type="module" src="/src/main.js"></script>
   </body>

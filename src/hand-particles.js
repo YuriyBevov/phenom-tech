@@ -1,5 +1,6 @@
 import {
   BufferAttribute,
+  CanvasTexture,
   InstancedBufferAttribute,
   InstancedBufferGeometry,
   Mesh,
@@ -7,7 +8,6 @@ import {
   Scene,
   ShaderMaterial,
   SRGBColorSpace,
-  Texture,
   Vector2,
   Vector3,
   WebGLRenderer,
@@ -97,7 +97,7 @@ function readAlpha(image) {
   canvas.height = height;
   const context = canvas.getContext('2d', { willReadFrequently: true });
   context.drawImage(image, 0, 0);
-  return { width, height, pixels: context.getImageData(0, 0, width, height).data };
+  return { canvas, width, height, pixels: context.getImageData(0, 0, width, height).data };
 }
 
 function createTiles(alpha, displayWidth, displayHeight) {
@@ -185,11 +185,10 @@ export function createHandParticles(canvas, images) {
   const seconds = { value: 0 };
 
   const hands = images.map((image, index) => {
-    const texture = new Texture(image);
-    texture.colorSpace = SRGBColorSpace;
-    texture.needsUpdate = true;
-
     const alpha = readAlpha(image);
+    // Keep texture dimensions independent of the fallback image's CSS size.
+    const texture = new CanvasTexture(alpha.canvas);
+    texture.colorSpace = SRGBColorSpace;
     const origin = new Vector2();
     const size = new Vector2();
     const uniforms = {

@@ -12,9 +12,13 @@ const sequence = document.querySelector('.sequence');
 const brand = hero.querySelector('.brand');
 const canvas = hero.querySelector('[data-particles]');
 const headlines = [...hero.querySelectorAll('[data-copy]')];
-const progressText = hero.querySelector('[data-progress]');
-const scrollGuide = hero.querySelector('[data-scroll-guide]');
+const counter = hero.querySelector('[data-counter]');
+const numberGrid = hero.querySelector('[data-number-grid]');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const GRID_COLUMNS = 9;
+const GRID_SIZE = GRID_COLUMNS * 26;
+const HAND_LIFT = 0.009;
+const initialNumbers = numberGrid.textContent.trim().split(/\s+/);
 const handSpecs = [
   { image: hero.querySelector('[data-hand="robot"]'), width: 1002, height: 536, tipX: 996, tipY: 380, side: -1 },
   { image: hero.querySelector('[data-hand="human"]'), width: 902, height: 443, tipX: 5, tipY: 23, side: 1 },
@@ -23,9 +27,9 @@ const handSpecs = [
 const pointer = { active: false, x: -1000, y: -1000, since: 0 };
 let progress = 0;
 let messageIndex = 0;
-let shownPercent = 0;
 let width = 0;
 let height = 0;
+let contactY = 0;
 let scaleX = 0;
 let scaleY = 0;
 let boxes = [];
@@ -33,6 +37,43 @@ let particles = null;
 let contextLost = false;
 let frame = 0;
 let scrollTrigger;
+const numberState = { progress: 0 };
+const animateNumbers = gsap.quickTo(numberState, 'progress', {
+  duration: 0.28,
+  ease: 'power2.out',
+  onUpdate: () => updateNumbers(numberState.progress, true),
+  onComplete: () => updateNumbers(numberState.progress),
+});
+
+function gridNumber(seed) {
+  const value = Math.imul(seed + 1, 0x9e3779b1);
+  return String(((value ^ (value >>> 16)) >>> 0) % 100).padStart(2, '0');
+}
+
+function updateNumbers(progress, scramble = false) {
+  const count = Math.round(42 + 136 * (1 - (1 - progress) ** 1.65));
+  const counterText = String(count).padStart(3, '0');
+  if (counter.textContent !== counterText) counter.textContent = counterText;
+
+  const length = Math.round(initialNumbers.length + (GRID_SIZE - initialNumbers.length) * progress);
+  const rollingSeed = Math.floor(performance.now() / 75) * GRID_COLUMNS;
+  const lines = [];
+
+  for (let start = 0; start < length; start += GRID_COLUMNS) {
+    const row = start / GRID_COLUMNS;
+    const line = [];
+    for (let index = start; index < Math.min(start + GRID_COLUMNS, length); index++) {
+      const column = index - start;
+      if (index < initialNumbers.length) line.push(initialNumbers[index]);
+      else if ((column === 3 && row % 3 !== 1) || (column === 0 && row >= 10 && row % 2 === 1)) line.push('//');
+      else line.push(gridNumber(scramble && progress < 1 && index >= length - GRID_COLUMNS ? index + rollingSeed : index));
+    }
+    lines.push(line.join(' '));
+  }
+
+  const gridText = lines.join('\n');
+  if (numberGrid.textContent !== gridText) numberGrid.textContent = gridText;
+}
 
 function scheduleRender() {
   if (!frame) frame = requestAnimationFrame(render);
@@ -55,10 +96,9 @@ function render(now) {
 
 function positionHands() {
   const contactX = width * 0.52;
-  const contactY = height * 0.46;
   const approach = Math.min(1, progress / 0.91);
-  const gap = (1 - approach) * Math.min(width * 0.155, 310);
-  const lift = (1 - approach) * height * 0.016;
+  const gap = (1 - approach) * Math.min(width * 0.135, 320);
+  const lift = (1 - approach) * height * HAND_LIFT;
 
   boxes = handSpecs.map(({ image, width, height, tipX, tipY, side }) => {
     const box = {
@@ -88,19 +128,13 @@ function updateScroll(value) {
     headlines[next].classList.add('is-current');
     messageIndex = next;
   }
-  const percent = Math.round(progress * 100);
-  if (shownPercent !== percent) {
-    progressText.textContent = `${String(percent).padStart(2, '0')}%`;
-    if (percent === 100 || shownPercent === 100) {
-      scrollGuide.hash = percent === 100 ? '#start' : '#contact';
-      scrollGuide.firstElementChild.textContent = percent === 100 ? '↑' : '↓';
-      scrollGuide.lastElementChild.textContent = percent === 100
-        ? 'Повторить анимацию'
-        : 'Прокрутите для сближения';
-    }
-    shownPercent = percent;
+  if (reducedMotion.matches) {
+    animateNumbers.tween.pause();
+    numberState.progress = progress;
+    updateNumbers(progress);
+  } else {
+    animateNumbers(progress);
   }
-  hero.style.setProperty('--progress', progress);
   positionHands();
 }
 
@@ -109,8 +143,10 @@ function resize() {
   if (width === bounds.width && height === bounds.height) return;
   width = bounds.width;
   height = bounds.height;
+  contactY = gsap.utils.clamp(height * 0.385, height * 0.46, height * 0.133 + width * 0.2);
+  hero.style.setProperty('--contact-y', `${contactY}px`);
   const headerBottom = brand.getBoundingClientRect().bottom - bounds.top;
-  const handClearance = height * (0.46 - 0.016) - headerBottom - 14;
+  const handClearance = contactY - height * HAND_LIFT - headerBottom - 14;
   scaleX = width * 0.00055;
   scaleY = Math.min(scaleX, Math.max(height * 0.00048, handClearance / handSpecs[0].tipY));
   positionHands();
@@ -139,6 +175,10 @@ function configureMotion() {
 
 function movePointer(event) {
   if ((event.pointerType !== 'mouse' && event.pointerType !== 'pen') || reducedMotion.matches) return;
+  if (event.target.closest('.brand, .masthead__menu')) {
+    releasePointer();
+    return;
+  }
   if (!pointer.active) pointer.since = performance.now();
   pointer.active = true;
   pointer.x = event.clientX;
@@ -157,17 +197,6 @@ hero.addEventListener('pointercancel', releasePointer);
 window.addEventListener('blur', releasePointer);
 reducedMotion.addEventListener('change', configureMotion);
 new ResizeObserver(resize).observe(hero);
-
-for (const link of hero.querySelectorAll('a[href^="#"]')) {
-  link.addEventListener('click', (event) => {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    document.querySelector(link.hash)?.scrollIntoView({
-      behavior: reducedMotion.matches ? 'instant' : 'smooth',
-      block: link.hash === '#contact' ? 'end' : 'start',
-    });
-  });
-}
 
 canvas.addEventListener('webglcontextlost', (event) => {
   event.preventDefault();
