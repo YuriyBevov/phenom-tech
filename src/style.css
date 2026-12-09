@@ -235,108 +235,90 @@ a:focus-visible {
   display: block;
   width: 100%;
   height: auto;
-  mask-image: var(--glitch-cut, linear-gradient(#000 0 0));
-  transform: translate(var(--glitch-x, 0px), var(--glitch-y, 0px)) scaleY(var(--glitch-scale, 1));
+  opacity: calc(1 - var(--glitch-sliced, 0));
 }
 
 .brand__art::before,
 .brand__art::after {
   position: absolute;
-  z-index: 1;
   inset: 0;
   content: "";
-  mask: url("/images/phenom-tech.png") center / 100% 100% no-repeat;
+  background: url("/images/phenom-tech.png") center / 100% 100% no-repeat;
   pointer-events: none;
-  opacity: var(--glitch-opacity, 0);
+  opacity: var(--glitch-sliced, 0);
 }
 
 .brand__art::before {
-  background: #681e17;
-  clip-path: inset(var(--glitch-top-start, 30%) 0 var(--glitch-top-end, 63%));
-  transform: translateX(var(--glitch-top, 0px)) skewX(-9deg);
+  clip-path: inset(0 0 calc(100% - var(--glitch-seam, 50%)) 0);
+  transform: translate(var(--glitch-top-x, 0px), var(--glitch-top-y, 0px));
+  filter: drop-shadow(3px 0 #681e17);
 }
 
 .brand__art::after {
-  background: #0c1113;
-  clip-path: inset(var(--glitch-bottom-start, 57%) 0 var(--glitch-bottom-end, 32%));
-  transform: translateX(var(--glitch-bottom, 0px)) skewX(5deg);
+  clip-path: inset(var(--glitch-seam, 50%) 0 0 0);
+  transform: translate(var(--glitch-bottom-x, 0px), var(--glitch-bottom-y, 0px));
+  filter: drop-shadow(-2px 0 #681e17);
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .brand:hover .brand__art {
-    animation: brand-glitch 1.9s steps(1, end) infinite;
+    animation: brand-glitch 2.3s steps(1, end) infinite;
   }
 }
 
 @keyframes brand-glitch {
-  0%, 23%, 62%, 100% {
-    --glitch-cut: linear-gradient(#000 0 0);
-    --glitch-x: 0px;
-    --glitch-y: 0px;
-    --glitch-scale: 1;
-    --glitch-top-start: 30%;
-    --glitch-top-end: 63%;
-    --glitch-bottom-start: 57%;
-    --glitch-bottom-end: 32%;
-    --glitch-top: 0px;
-    --glitch-bottom: 0px;
-    --glitch-opacity: 0;
+  0%, 27%, 66%, 100% {
+    --glitch-sliced: 0;
+    --glitch-seam: 50%;
+    --glitch-top-x: 0px;
+    --glitch-top-y: 0px;
+    --glitch-bottom-x: 0px;
+    --glitch-bottom-y: 0px;
   }
 
-  2.5%, 53% {
-    --glitch-cut: linear-gradient(#000 0 46%, transparent 46% 52%, #000 52%);
-    --glitch-x: -2px;
-    --glitch-y: 1px;
-    --glitch-scale: .99;
-    --glitch-top-start: 42%;
-    --glitch-top-end: 53%;
-    --glitch-bottom-start: 58%;
-    --glitch-bottom-end: 36%;
-    --glitch-top: 8px;
-    --glitch-bottom: -10px;
-    --glitch-opacity: .85;
+  3.5%, 54% {
+    --glitch-sliced: 1;
+    --glitch-seam: 48%;
+    --glitch-top-x: -5px;
+    --glitch-top-y: -1px;
+    --glitch-bottom-x: 4px;
+    --glitch-bottom-y: 1px;
   }
 
-  5.5%, 18% {
-    --glitch-cut: linear-gradient(#000 0 65%, transparent 65% 70%, #000 70%);
-    --glitch-x: 5px;
-    --glitch-y: -1px;
-    --glitch-scale: 1.02;
-    --glitch-top-start: 14%;
-    --glitch-top-end: 81%;
-    --glitch-bottom-start: 65%;
-    --glitch-bottom-end: 19%;
-    --glitch-top: -12px;
-    --glitch-bottom: -7px;
-    --glitch-opacity: .95;
+  6.5%, 58% {
+    --glitch-sliced: 1;
+    --glitch-seam: 54%;
+    --glitch-top-x: 7px;
+    --glitch-top-y: -2px;
+    --glitch-bottom-x: -8px;
+    --glitch-bottom-y: 1px;
   }
 
-  8.5% {
-    --glitch-cut: linear-gradient(#000 0 35%, transparent 35% 48%, #000 48% 63%, transparent 63% 69%, #000 69%);
-    --glitch-x: -4px;
-    --glitch-y: 2px;
-    --glitch-scale: .94;
-    --glitch-top-start: 33%;
-    --glitch-top-end: 53%;
-    --glitch-bottom-start: 55%;
-    --glitch-bottom-end: 28%;
-    --glitch-top: -13px;
-    --glitch-bottom: 15px;
-    --glitch-opacity: 1;
+  9.5% {
+    --glitch-sliced: 1;
+    --glitch-seam: 50%;
+    --glitch-top-x: -11px;
+    --glitch-top-y: -3px;
+    --glitch-bottom-x: 12px;
+    --glitch-bottom-y: 3px;
   }
 
-  15.8%, 56% {
-    --glitch-cut: linear-gradient(#000 0 76%, transparent 76% 82%, #000 82%);
-    --glitch-x: 2px;
-    --glitch-y: 3px;
-    --glitch-scale: .98;
-    --glitch-top-start: 55%;
-    --glitch-top-end: 37%;
-    --glitch-bottom-start: 74%;
-    --glitch-bottom-end: 17%;
-    --glitch-top: 15px;
-    --glitch-bottom: -11px;
-    --glitch-opacity: .9;
+  17.5%, 62% {
+    --glitch-sliced: 1;
+    --glitch-seam: 46%;
+    --glitch-top-x: 5px;
+    --glitch-top-y: 0px;
+    --glitch-bottom-x: -6px;
+    --glitch-bottom-y: 2px;
+  }
+
+  22% {
+    --glitch-sliced: 1;
+    --glitch-seam: 51%;
+    --glitch-top-x: -2px;
+    --glitch-top-y: 0px;
+    --glitch-bottom-x: 3px;
+    --glitch-bottom-y: 1px;
   }
 }
 
