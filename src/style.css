@@ -408,14 +408,16 @@ a:focus-visible {
   line-height: 1.12;
   letter-spacing: -.042em;
   text-transform: uppercase;
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity 160ms ease, transform 190ms ease;
+  visibility: hidden;
 }
 
-.headline.is-current {
-  opacity: 1;
-  transform: translateY(0);
+.headline.is-current,
+.headline.is-leaving {
+  visibility: visible;
+}
+
+.headline__line-mask {
+  overflow-clip-margin: .04em;
 }
 
 .hero-footer {
@@ -544,9 +546,5 @@ a:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .sequence {
     min-height: 100svh;
-  }
-
-  .headline {
-    transition: none;
   }
 }

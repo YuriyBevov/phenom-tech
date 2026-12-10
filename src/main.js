@@ -5,6 +5,7 @@ import './style.css';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { createContactTransition } from './contact-transition.js';
+import { createHeadlineTransitions } from './headline-transitions.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -13,7 +14,7 @@ const sequence = document.querySelector('.sequence');
 const masthead = hero.querySelector('.masthead');
 const brand = hero.querySelector('.brand');
 const canvas = hero.querySelector('[data-particles]');
-const headlines = [...hero.querySelectorAll('[data-copy]')];
+const showHeadline = createHeadlineTransitions([...hero.querySelectorAll('[data-copy]')]);
 const counter = hero.querySelector('[data-counter]');
 const numberGrid = hero.querySelector('[data-number-grid]');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -38,7 +39,6 @@ const handSpecs = [
 
 const pointer = { active: false, x: -1000, y: -1000, since: 0 };
 let progress = 0;
-let messageIndex = 0;
 let width = 0;
 let height = 0;
 let contactY = 0;
@@ -134,11 +134,7 @@ function updateScroll(value, allowTransition = true) {
   const wasTouching = progress >= CONTACT_PROGRESS;
   progress = value;
   const next = progress < 0.22 ? 0 : progress < 0.48 ? 1 : progress < 0.83 ? 2 : 3;
-  if (messageIndex !== next) {
-    headlines[messageIndex].classList.remove('is-current');
-    headlines[next].classList.add('is-current');
-    messageIndex = next;
-  }
+  showHeadline(next, allowTransition && heroVisible && !reducedMotion.matches);
   if (reducedMotion.matches) {
     revealBits.tween.pause();
     bitStream.progress = progress;
