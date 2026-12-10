@@ -34,7 +34,7 @@ const CONTACT_PROGRESS = 0.91;
 const HAND_LIFT = 0.009;
 const handSpecs = [
   { image: hero.querySelector('[data-hand="robot"]'), width: 1002, height: 536, tipX: 996, tipY: 380, side: -1 },
-  { image: hero.querySelector('[data-hand="human"]'), width: 902, height: 388, tipX: 6, tipY: 91, side: 1 },
+  { image: hero.querySelector('[data-hand="human"]'), width: 902, height: 443, tipX: 5, tipY: 23, side: 1 },
 ];
 
 const pointer = { active: false, x: -1000, y: -1000, since: 0 };
