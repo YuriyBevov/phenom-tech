@@ -4,21 +4,32 @@ import './style.css';
 
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { createContactTransition } from './contact-transition.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const hero = document.querySelector('[data-hero]');
 const sequence = document.querySelector('.sequence');
+const masthead = hero.querySelector('.masthead');
 const brand = hero.querySelector('.brand');
 const canvas = hero.querySelector('[data-particles]');
 const headlines = [...hero.querySelectorAll('[data-copy]')];
 const counter = hero.querySelector('[data-counter]');
 const numberGrid = hero.querySelector('[data-number-grid]');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const contactTransition = createContactTransition({
+  hero,
+  scene: hero.querySelector('[data-hero-scene]'),
+  curtain: document.querySelector('[data-contact-transition]'),
+  light: document.querySelector('[data-transition-light]'),
+  content: document.querySelector('[data-inside]'),
+});
 const GRID_COLUMNS = 18;
 const GRID_SIZE = GRID_COLUMNS * 26;
 const INITIAL_BITS = 2 * GRID_COLUMNS - 2;
 const BIT_INTERVAL_MS = 135;
+const CONTACT_X = 0.52;
+const CONTACT_PROGRESS = 0.91;
 const HAND_LIFT = 0.009;
 const handSpecs = [
   { image: hero.querySelector('[data-hand="robot"]'), width: 1002, height: 536, tipX: 996, tipY: 380, side: -1 },
@@ -36,6 +47,7 @@ let scaleY = 0;
 let boxes = [];
 let particles = null;
 let contextLost = false;
+let heroVisible = true;
 let frame = 0;
 let scrollTrigger;
 let bitTimer;
@@ -74,12 +86,12 @@ function drawBitStream() {
 }
 
 function scheduleRender() {
-  if (!frame) frame = requestAnimationFrame(render);
+  if (!frame && heroVisible) frame = requestAnimationFrame(render);
 }
 
 function render(now) {
   frame = 0;
-  if (!particles || contextLost || reducedMotion.matches || width === 0 || height === 0) return;
+  if (!heroVisible || !particles || contextLost || reducedMotion.matches || width === 0 || height === 0) return;
 
   const bounds = hero.getBoundingClientRect();
   const localPointer = {
@@ -93,8 +105,8 @@ function render(now) {
 }
 
 function positionHands() {
-  const contactX = width * 0.52;
-  const approach = Math.min(1, progress / 0.91);
+  const contactX = width * CONTACT_X;
+  const approach = Math.min(1, progress / CONTACT_PROGRESS);
   const gap = (1 - approach) * Math.min(width * 0.135, 320);
   const lift = (1 - approach) * height * HAND_LIFT;
 
@@ -113,12 +125,13 @@ function positionHands() {
     return box;
   });
 
-  const light = gsap.utils.clamp(0, 1, (progress - 0.87) / 0.09);
+  const light = gsap.utils.clamp(0, 1, (progress - (CONTACT_PROGRESS - 0.035)) / 0.035);
   hero.style.setProperty('--contact-light', light.toFixed(3));
   scheduleRender();
 }
 
-function updateScroll(value) {
+function updateScroll(value, allowTransition = true) {
+  const wasTouching = progress >= CONTACT_PROGRESS;
   progress = value;
   const next = progress < 0.22 ? 0 : progress < 0.48 ? 1 : progress < 0.83 ? 2 : 3;
   if (messageIndex !== next) {
@@ -134,6 +147,9 @@ function updateScroll(value) {
     revealBits(progress);
   }
   positionHands();
+
+  if (progress < CONTACT_PROGRESS) contactTransition.cancel();
+  else if (allowTransition && !wasTouching && !reducedMotion.matches && contactTransition.enter()) releasePointer();
 }
 
 function resize() {
@@ -143,7 +159,8 @@ function resize() {
   height = bounds.height;
   contactY = gsap.utils.clamp(height * 0.385, height * 0.46, height * 0.133 + width * 0.2);
   hero.style.setProperty('--contact-y', `${contactY}px`);
-  const headerBottom = brand.getBoundingClientRect().bottom - bounds.top;
+  contactTransition.position(width * CONTACT_X, contactY);
+  const headerBottom = masthead.offsetTop + brand.offsetTop + brand.offsetHeight;
   const handClearance = contactY - height * HAND_LIFT - headerBottom - 14;
   scaleX = width * 0.00055;
   scaleY = Math.min(scaleX, Math.max(height * 0.00048, handClearance / handSpecs[0].tipY));
@@ -154,24 +171,27 @@ function resize() {
 function configureMotion() {
   scrollTrigger?.kill();
   clearInterval(bitTimer);
+  contactTransition.cancel();
 
   if (reducedMotion.matches) {
     pointer.active = false;
     canvas.hidden = true;
     hero.classList.remove('has-particles');
-    updateScroll(1);
+    updateScroll(1, false);
     return;
   }
 
+  let ready = false;
   scrollTrigger = ScrollTrigger.create({
     trigger: sequence,
     start: 'top top',
     end: 'bottom bottom',
-    onUpdate: ({ progress }) => updateScroll(progress),
+    onUpdate: ({ progress }) => updateScroll(progress, ready),
   });
-  updateScroll(scrollTrigger.progress);
+  updateScroll(scrollTrigger.progress, false);
+  ready = true;
   bitTimer = setInterval(() => {
-    if (document.hidden) return;
+    if (document.hidden || !heroVisible) return;
     bitStream.tick++;
     drawBitStream();
   }, BIT_INTERVAL_MS);
@@ -179,7 +199,7 @@ function configureMotion() {
 
 function movePointer(event) {
   if ((event.pointerType !== 'mouse' && event.pointerType !== 'pen') || reducedMotion.matches) return;
-  if (event.target.closest('.brand, .masthead__menu')) {
+  if (hero.classList.contains('is-entering') || event.target.closest('.brand, .masthead__menu')) {
     releasePointer();
     return;
   }
@@ -201,6 +221,11 @@ hero.addEventListener('pointercancel', releasePointer);
 window.addEventListener('blur', releasePointer);
 reducedMotion.addEventListener('change', configureMotion);
 new ResizeObserver(resize).observe(hero);
+new IntersectionObserver(([entry]) => {
+  heroVisible = entry.intersectionRatio > 0;
+  if (heroVisible) scheduleRender();
+  else pointer.active = false;
+}).observe(hero);
 
 canvas.addEventListener('webglcontextlost', (event) => {
   event.preventDefault();

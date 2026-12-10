@@ -8,64 +8,94 @@
     <title>Phenom Tech — из хаоса в понятную систему</title>
   </head>
   <body>
-    <main class="sequence" id="start">
-      <section class="hero" aria-label="Phenom Tech" data-hero>
-        <pre class="number-grid" aria-hidden="true" data-number-grid>101110010110101111
+    <main>
+      <div class="sequence" id="start">
+        <section class="hero" aria-label="Phenom Tech" data-hero>
+          <div class="hero__scene" data-hero-scene>
+            <pre class="number-grid" aria-hidden="true" data-number-grid>101110010110101111
 1001100000000011</pre>
-        <div class="circuit" aria-hidden="true">
-          <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-        </div>
-        <div class="scope-marks" aria-hidden="true">
-          <i class="scope-marks__cross"></i>
-          <i class="scope-marks__viewfinder"></i>
-          <i class="scope-marks__cross"></i>
-          <i class="scope-marks__square"></i>
-        </div>
-        <div class="contact-glow" aria-hidden="true"></div>
-        <div class="hands" aria-hidden="true">
-          <img data-hand="robot" src="/images/robot-hand.webp" alt="" />
-          <img data-hand="human" src="/images/human-hand.webp" alt="" />
-          <canvas data-particles hidden></canvas>
-        </div>
+            <div class="circuit" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <div class="scope-marks" aria-hidden="true">
+              <i class="scope-marks__cross"></i>
+              <i class="scope-marks__viewfinder"></i>
+              <i class="scope-marks__cross"></i>
+              <i class="scope-marks__square"></i>
+            </div>
+            <div class="contact-glow" aria-hidden="true"></div>
+            <div class="hands" aria-hidden="true">
+              <img data-hand="robot" src="/images/robot-hand.webp" alt="" />
+              <img data-hand="human" src="/images/human-hand.webp" alt="" />
+              <canvas data-particles hidden></canvas>
+            </div>
 
-        <header class="masthead">
-          <a class="brand" href="#start">
-            <span class="brand__art">
-              <img src="/images/phenom-tech.png" alt="Phenom Tech" width="390" height="84" />
-            </span>
-          </a>
-          <div class="masthead__menu">
-            <span>решения</span>
-            <span>проекты</span>
-            <span>о компании</span>
-            <button type="button" class="masthead__contact" disabled>обсудить задачу</button>
-          </div>
-        </header>
+            <header class="masthead">
+              <a class="brand" href="#start">
+                <span class="brand__art">
+                  <img src="/images/phenom-tech.png" alt="Phenom Tech" width="390" height="84" />
+                </span>
+              </a>
+              <div class="masthead__menu">
+                <a href="#solutions">решения</a>
+                <a href="#projects">проекты</a>
+                <a href="#about">о компании</a>
+                <button type="button" class="masthead__contact" disabled>обсудить задачу</button>
+              </div>
+            </header>
 
-        <div class="headlines">
-          <h1 class="sr-only">Из хаоса в понятную систему</h1>
-          <div class="headline is-current" aria-hidden="true" data-copy>
-            Мечтаете<br />выйти<br />из операционки?
-          </div>
-          <div class="headline" aria-hidden="true" data-copy>
-            Передайте<br />рутину<br />системе
-          </div>
-          <div class="headline" aria-hidden="true" data-copy>
-            Оставьте<br />себе развитие<br />бизнеса
-          </div>
-          <div class="headline" aria-hidden="true" data-copy>
-            Из хаоса<br />в понятную<br />систему
-          </div>
-        </div>
+            <div class="headlines">
+              <h1 class="sr-only">Из хаоса в понятную систему</h1>
+              <div class="headline is-current" aria-hidden="true" data-copy>
+                Мечтаете<br />выйти<br />из операционки?
+              </div>
+              <div class="headline" aria-hidden="true" data-copy>
+                Передайте<br />рутину<br />системе
+              </div>
+              <div class="headline" aria-hidden="true" data-copy>
+                Оставьте<br />себе развитие<br />бизнеса
+              </div>
+              <div class="headline" aria-hidden="true" data-copy>
+                Из хаоса<br />в понятную<br />систему
+              </div>
+            </div>
 
-        <div class="counter" aria-hidden="true">
-          <span class="counter__barcode"></span>
-          <span class="counter__value" data-counter>10100010</span>
-          <span class="counter__plus">+</span>
-        </div>
-        <footer class="hero-footer">// ИИ // CRM // АВТОМАТИЗАЦИЯ</footer>
-      </section>
+            <div class="counter" aria-hidden="true">
+              <span class="counter__barcode"></span>
+              <span class="counter__value" data-counter>10100010</span>
+              <span class="counter__plus">+</span>
+            </div>
+            <footer class="hero-footer">// ИИ // CRM // АВТОМАТИЗАЦИЯ</footer>
+          </div>
+        </section>
+      </div>
+
+      <div class="inside" data-inside>
+        <section class="inside-section" id="solutions" aria-labelledby="solutions-title">
+          <h2 id="solutions-title">Решения</h2>
+          <ul class="inside-section__list">
+            <li>Искусственный интеллект</li>
+            <li>CRM</li>
+            <li>Автоматизация</li>
+          </ul>
+        </section>
+        <section class="inside-section" id="projects" aria-labelledby="projects-title">
+          <h2 id="projects-title">Проекты</h2>
+          <ul class="inside-section__list">
+            <li>Интеграции</li>
+            <li>Внутренние сервисы</li>
+            <li>Рабочие процессы</li>
+          </ul>
+        </section>
+        <section class="inside-section" id="about" aria-labelledby="about-title">
+          <h2 id="about-title">О компании</h2>
+          <p>Из хаоса в понятную систему.</p>
+        </section>
+      </div>
     </main>
+    <div class="contact-transition" data-contact-transition aria-hidden="true" hidden>
+      <div class="contact-transition__light" data-transition-light></div>
+    </div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
